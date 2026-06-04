@@ -1,0 +1,307 @@
+<?xml version="1.0"?>
+
+<fdm_config name="SR75" version="2.0" release="BETA"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="http://jsbsim.sourceforge.net/JSBSim.xsd">
+
+  <fileheader>
+    <author>Machfly Aerospace</author>
+    <description>SR-75 basic 6-DOF JSBSim model</description>
+  </fileheader>
+
+  <!-- Basic aircraft geometry -->
+  <metrics>
+    <wingarea unit="M2">1.0</wingarea>
+    <wingspan unit="M">1.6</wingspan>
+    <chord unit="M">0.625</chord>
+
+    <htailarea unit="M2">0.20</htailarea>
+    <htailarm unit="M">1.0</htailarm>
+    <vtailarea unit="M2">0.15</vtailarea>
+    <vtailarm unit="M">1.0</vtailarm>
+
+    <location name="AERORP" unit="M">
+      <x>0.0</x>
+      <y>0.0</y>
+      <z>0.0</z>
+    </location>
+
+    <location name="EYEPOINT" unit="M">
+      <x>0.5</x>
+      <y>0.0</y>
+      <z>0.2</z>
+    </location>
+
+    <location name="VRP" unit="M">
+      <x>0.0</x>
+      <y>0.0</y>
+      <z>0.0</z>
+    </location>
+  </metrics>
+
+  <!-- Mass and inertia -->
+  <mass_balance>
+    <ixx unit="KG*M2">18.0</ixx>
+    <iyy unit="KG*M2">45.0</iyy>
+    <izz unit="KG*M2">55.0</izz>
+    <ixz unit="KG*M2">0.0</ixz>
+
+    <emptywt unit="KG">82.5</emptywt>
+
+    <location name="CG" unit="M">
+      <x>-0.15</x>
+      <y>0.0</y>
+      <z>-0.05</z>
+    </location>
+  </mass_balance>
+
+  <!-- Simple landing contact points -->
+  <ground_reactions>
+
+  <contact type="BOGEY" name="NOSE">
+    <location unit="M">
+      <x>0.8</x>
+      <y>0.0</y>
+      <z>-0.25</z>
+    </location>
+    <static_friction>0.6</static_friction>
+    <dynamic_friction>0.4</dynamic_friction>
+    <spring_coeff unit="N/M">8000</spring_coeff>
+    <damping_coeff unit="N/M/SEC">1500</damping_coeff>
+    <max_steer unit="DEG">10</max_steer>
+    <brake_group>NONE</brake_group>
+  </contact>
+
+  <contact type="BOGEY" name="LEFT_MAIN">
+    <location unit="M">
+      <x>-0.3</x>
+      <y>-0.35</y>
+      <z>-0.25</z>
+    </location>
+    <static_friction>0.6</static_friction>
+    <dynamic_friction>0.4</dynamic_friction>
+    <spring_coeff unit="N/M">10000</spring_coeff>
+    <damping_coeff unit="N/M/SEC">2000</damping_coeff>
+    <brake_group>LEFT</brake_group>
+  </contact>
+
+  <contact type="BOGEY" name="RIGHT_MAIN">
+    <location unit="M">
+      <x>-0.3</x>
+      <y>0.35</y>
+      <z>-0.25</z>
+    </location>
+    <static_friction>0.6</static_friction>
+    <dynamic_friction>0.4</dynamic_friction>
+    <spring_coeff unit="N/M">10000</spring_coeff>
+    <damping_coeff unit="N/M/SEC">2000</damping_coeff>
+    <brake_group>RIGHT</brake_group>
+  </contact>
+  </ground_reactions>
+
+  <!-- <Propulsion> -->
+<propulsion>
+
+  <tank type="FUEL">
+    <location unit="M">
+      <x>0.0</x>
+      <y>0.0</y>
+      <z>0.0</z>
+    </location>
+    <capacity unit="KG">20</capacity>
+    <contents unit="KG">20</contents>
+  </tank>
+
+  <!-- Left turbojet -->
+  <engine file="turbojet">
+    <feed>0</feed>
+    <thruster file="direct">
+      <location unit="M">
+        <x>-0.5</x>
+        <y>-0.2</y>
+        <z>0.0</z>
+      </location>
+      <orient unit="DEG">
+        <pitch>0</pitch>
+        <yaw>0</yaw>
+        <roll>0</roll>
+      </orient>
+    </thruster>
+  </engine>
+
+  <!-- Right turbojet -->
+  <engine file="turbojet">
+    <feed>0</feed>
+    <thruster file="direct">
+      <location unit="M">
+        <x>-0.5</x>
+        <y>0.2</y>
+        <z>0.0</z>
+      </location>
+      <orient unit="DEG">
+        <pitch>0</pitch>
+        <yaw>0</yaw>
+        <roll>0</roll>
+      </orient>
+    </thruster>
+  </engine>
+
+</propulsion>
+
+  <!-- Basic control channels -->
+  <flight_control name="SR75 Flight Control">
+
+    <channel name="Throttle">
+  <summer name="Throttle Command">
+    <bias>0.75</bias>
+    <clipto>
+      <min>0</min>
+      <max>1</max>
+    </clipto>
+    <output>fcs/throttle-cmd-norm</output>
+  </summer>
+</channel>
+
+    <channel name="Pitch">
+  <summer name="Pitch Command">
+
+    <!-- Elevator command from autopilot / external input -->
+    <input>fcs/elevator-cmd-norm</input>
+
+    <!-- Temporary nose-up elevator trim for standalone JSBSim cruise test -->
+    <bias>-0.10</bias>
+
+    <clipto>
+      <min>-1</min>
+      <max>1</max>
+    </clipto>
+
+    <output>fcs/elevator-pos-norm</output>
+  </summer>
+</channel>
+
+    <channel name="Roll">
+      <summer name="Roll Command">
+        <input>fcs/aileron-cmd-norm</input>
+        <clipto>
+          <min>-1</min>
+          <max>1</max>
+        </clipto>
+        <output>fcs/aileron-pos-norm</output>
+      </summer>
+    </channel>
+
+    <channel name="Yaw">
+      <summer name="Yaw Command">
+        <input>fcs/rudder-cmd-norm</input>
+        <clipto>
+          <min>-1</min>
+          <max>1</max>
+        </clipto>
+        <output>fcs/rudder-pos-norm</output>
+      </summer>
+    </channel>
+
+  </flight_control>
+
+  <!-- Basic aerodynamic model -->
+  <aerodynamics>
+
+  <!--
+    SAFE TEST AERODYNAMICS
+    This block adds only lift and drag forces first.
+    Pitch, roll, and yaw moments are temporarily set very small
+    to avoid immediate instability while checking if lift is active.
+  -->
+
+  <axis name="LIFT">
+  <function name="aero/sr75/lift_force">
+    <description>SR-75 boosted scaled lift force test</description>
+    <product>
+
+      <!-- Temporary lift multiplier for standalone validation -->
+      <value>2.0</value>
+
+      <property>aero/qbar-psf</property>
+      <property>metrics/Sw-sqft</property>
+
+      <sum>
+        <value>0.75</value>
+        <product>
+          <value>6.5</value>
+          <property>aero/alpha-rad</property>
+        </product>
+      </sum>
+
+    </product>
+  </function>
+</axis>
+
+  <axis name="DRAG">
+    <function name="aero/sr75/drag_force">
+      <description>SR-75 scaled drag force test</description>
+      <product>
+        <property>aero/qbar-psf</property>
+        <property>metrics/Sw-sqft</property>
+        <sum>
+          <value>0.035</value>
+          <product>
+            <value>0.06</value>
+            <property>fcs/elevator-pos-norm</property>
+            <property>fcs/elevator-pos-norm</property>
+          </product>
+        </sum>
+      </product>
+    </function>
+  </axis>
+
+  <axis name="PITCH">
+    <function name="aero/sr75/pitch_moment_safe">
+      <description>Temporary small pitch moment for stability test</description>
+      <value>0.0</value>
+    </function>
+  </axis>
+
+  <axis name="ROLL">
+    <function name="aero/sr75/roll_moment_safe">
+      <description>Temporary zero roll moment</description>
+      <value>0.0</value>
+    </function>
+  </axis>
+
+  <axis name="YAW">
+    <function name="aero/sr75/yaw_moment_safe">
+      <description>Temporary zero yaw moment</description>
+      <value>0.0</value>
+    </function>
+  </axis>
+
+</aerodynamics>
+
+</fdm_config>
+  <!-- SR-75 debug output for cruise tuning -->
+  <output name="SR75_debug.csv" type="CSV" rate="10">
+    <property>simulation/sim-time-sec</property>
+
+    <property>position/h-sl-ft</property>
+    <property>position/h-agl-ft</property>
+
+    <property>velocities/vt-fps</property>
+    <property>velocities/u-fps</property>
+    <property>velocities/w-fps</property>
+    <property>velocities/v-down-fps</property>
+
+    <property>attitude/phi-deg</property>
+    <property>attitude/theta-deg</property>
+    <property>attitude/psi-deg</property>
+
+    <property>aero/alpha-deg</property>
+    <property>aero/beta-deg</property>
+    <property>aero/qbar-psf</property>
+
+    <property>fcs/throttle-cmd-norm</property>
+    <property>fcs/elevator-pos-norm</property>
+
+    <property>aero/sr75/lift_force</property>
+    <property>aero/sr75/drag_force</property>
+  </output>

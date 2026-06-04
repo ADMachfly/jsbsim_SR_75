@@ -34,7 +34,7 @@
         date=   "5 May 2011"/>
     </fileheader>
     <metrics>
-        <wingarea unit="FT2"> 174.0 </wingarea>
+        <wingarea unit="FT2"> 180 </wingarea>
         <wingspan unit="FT"> 36.0 </wingspan>
         <chord unit="FT"> 4.9 </chord>
         <htailarea unit="FT2"> 21.9 </htailarea>
