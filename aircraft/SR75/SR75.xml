@@ -112,12 +112,30 @@
     <contents unit="KG">20</contents>
   </tank>
 
+  <!-- Left turbojet -->
   <engine file="turbojet">
     <feed>0</feed>
     <thruster file="direct">
       <location unit="M">
         <x>-0.5</x>
-        <y>0.0</y>
+        <y>-0.2</y>
+        <z>0.0</z>
+      </location>
+      <orient unit="DEG">
+        <pitch>0</pitch>
+        <yaw>0</yaw>
+        <roll>0</roll>
+      </orient>
+    </thruster>
+  </engine>
+
+  <!-- Right turbojet -->
+  <engine file="turbojet">
+    <feed>0</feed>
+    <thruster file="direct">
+      <location unit="M">
+        <x>-0.5</x>
+        <y>0.2</y>
         <z>0.0</z>
       </location>
       <orient unit="DEG">
@@ -133,16 +151,34 @@
   <!-- Basic control channels -->
   <flight_control name="SR75 Flight Control">
 
+    <channel name="Throttle">
+  <summer name="Throttle Command">
+    <bias>0.75</bias>
+    <clipto>
+      <min>0</min>
+      <max>1</max>
+    </clipto>
+    <output>fcs/throttle-cmd-norm</output>
+  </summer>
+</channel>
+
     <channel name="Pitch">
-      <summer name="Pitch Command">
-        <input>fcs/elevator-cmd-norm</input>
-        <clipto>
-          <min>-1</min>
-          <max>1</max>
-        </clipto>
-        <output>fcs/elevator-pos-norm</output>
-      </summer>
-    </channel>
+  <summer name="Pitch Command">
+
+    <!-- Elevator command from autopilot / external input -->
+    <input>fcs/elevator-cmd-norm</input>
+
+    <!-- Temporary nose-up elevator trim for standalone JSBSim cruise test -->
+    <bias>-0.10</bias>
+
+    <clipto>
+      <min>-1</min>
+      <max>1</max>
+    </clipto>
+
+    <output>fcs/elevator-pos-norm</output>
+  </summer>
+</channel>
 
     <channel name="Roll">
       <summer name="Roll Command">
@@ -171,86 +207,135 @@
   <!-- Basic aerodynamic model -->
   <aerodynamics>
 
-    <axis name="LIFT">
-      <function name="aero/coefficient/CL">
-        <description>Lift coefficient</description>
-        <sum>
-          <value>0.2</value>
-          <product>
-            <value>5.0</value>
-            <property>aero/alpha-rad</property>
-          </product>
-        </sum>
-      </function>
-    </axis>
+  <!--
+    SAFE TEST AERODYNAMICS
+    This block adds only lift and drag forces first.
+    Pitch, roll, and yaw moments are temporarily set very small
+    to avoid immediate instability while checking if lift is active.
+  -->
 
-    <axis name="DRAG">
-      <function name="aero/coefficient/CD">
-        <description>Drag coefficient</description>
+  <axis name="LIFT">
+  <function name="aero/sr75/lift_force">
+    <description>SR-75 constant cruise lift force test</description>
+    <product>
+      <property>aero/qbar-psf</property>
+      <property>metrics/Sw-sqft</property>
+
+      <!-- Temporary constant CL for cruise validation -->
+      <value>0.58</value>
+    </product>
+  </function>
+</axis>
+
+  <axis name="DRAG">
+    <function name="aero/sr75/drag_force">
+      <description>SR-75 scaled drag force test</description>
+      <product>
+        <property>aero/qbar-psf</property>
+        <property>metrics/Sw-sqft</property>
         <sum>
-          <value>0.04</value>
+          <value>0.035</value>
           <product>
-            <value>0.08</value>
+            <value>0.06</value>
             <property>fcs/elevator-pos-norm</property>
             <property>fcs/elevator-pos-norm</property>
           </product>
         </sum>
-      </function>
-    </axis>
+      </product>
+    </function>
+  </axis>
 
-    <axis name="PITCH">
-      <function name="aero/coefficient/Cm">
-        <description>Pitch moment coefficient</description>
-        <sum>
-          <value>0.0</value>
-          <product>
-            <value>-0.5</value>
-            <property>aero/alpha-rad</property>
-          </product>
-          <product>
-            <value>-15.0</value>
-            <property>velocities/q-aero-rad_sec</property>
-          </product>
-          <product>
-            <value>1.2</value>
-            <property>fcs/elevator-pos-norm</property>
-          </product>
-        </sum>
-      </function>
-    </axis>
+  <axis name="PITCH">
+  <function name="aero/sr75/pitch_moment_safe">
+    <description>SR-75 very soft pitch stabilizing moment</description>
+    <product>
+      <property>aero/qbar-psf</property>
+      <property>metrics/Sw-sqft</property>
+      <property>metrics/cbarw-ft</property>
 
-    <axis name="ROLL">
-      <function name="aero/coefficient/Cl">
-        <description>Roll moment coefficient</description>
-        <sum>
-          <product>
-            <value>-0.5</value>
-            <property>velocities/p-aero-rad_sec</property>
-          </product>
-          <product>
-            <value>0.2</value>
-            <property>fcs/aileron-pos-norm</property>
-          </product>
-        </sum>
-      </function>
-    </axis>
+      <sum>
+        <!-- Very small trim moment -->
+        <value>0.0</value>
 
-    <axis name="YAW">
-      <function name="aero/coefficient/Cn">
-        <description>Yaw moment coefficient</description>
-        <sum>
-          <product>
-            <value>-0.15</value>
-            <property>velocities/r-aero-rad_sec</property>
-          </product>
-          <product>
-            <value>-0.1</value>
-            <property>fcs/rudder-pos-norm</property>
-          </product>
-        </sum>
-      </function>
-    </axis>
+        <!-- Very gentle pitch damping -->
+        <product>
+          <value>-0.02</value>
+          <property>velocities/q-aero-rad_sec</property>
+        </product>
+      </sum>
+    </product>
+  </function>
+</axis>
 
-  </aerodynamics>
+  <axis name="ROLL">
+  <function name="aero/sr75/roll_moment_safe">
+    <description>SR-75 basic roll damping</description>
+    <product>
+      <property>aero/qbar-psf</property>
+      <property>metrics/Sw-sqft</property>
+      <property>metrics/bw-ft</property>
+
+      <sum>
+        <product>
+          <value>-0.02</value>
+          <property>velocities/p-aero-rad_sec</property>
+        </product>
+      </sum>
+    </product>
+  </function>
+</axis>
+
+  <axis name="YAW">
+  <function name="aero/sr75/yaw_moment_safe">
+    <description>SR-75 basic yaw damping</description>
+    <product>
+      <property>aero/qbar-psf</property>
+      <property>metrics/Sw-sqft</property>
+      <property>metrics/bw-ft</property>
+
+      <sum>
+        <product>
+          <value>-0.02</value>
+          <property>velocities/r-aero-rad_sec</property>
+        </product>
+      </sum>
+    </product>
+  </function>
+</axis>
+
+</aerodynamics>
+
+ <!-- SR-75 debug output for cruise tuning -->
+  <output name="SR75_debug.csv" type="CSV" rate="10">
+    <property>simulation/sim-time-sec</property>
+
+    <property>position/h-sl-ft</property>
+    <property>position/h-agl-ft</property>
+
+    <property>velocities/vt-fps</property>
+    <property>velocities/u-fps</property>
+    <property>velocities/w-fps</property>
+    <property>velocities/v-down-fps</property>
+
+    <property>attitude/phi-deg</property>
+    <property>attitude/theta-deg</property>
+    <property>attitude/psi-deg</property>
+
+    <property>aero/alpha-deg</property>
+    <property>aero/beta-deg</property>
+    <property>aero/qbar-psf</property>
+
+    <property>velocities/p-aero-rad_sec</property>
+    <property>velocities/q-aero-rad_sec</property>
+    <property>velocities/r-aero-rad_sec</property>
+
+    <property>fcs/throttle-cmd-norm</property>
+    <property>fcs/elevator-pos-norm</property>
+
+    <property>aero/sr75/lift_force</property>
+    <property>aero/sr75/drag_force</property>
+  </output>
 
 </fdm_config>
+
+ 

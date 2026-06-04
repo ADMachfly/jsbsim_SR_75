@@ -11,9 +11,9 @@
     injected?       no
 -->
 
-<turbine_engine name="J79">
-  <milthrust>   10000.0 </milthrust>
-  <maxthrust>   15800.0 </maxthrust>
+<turbine_engine name="SR75_Turbojet">
+  <milthrust>   90.0 </milthrust>
+  <maxthrust>   90.0 </maxthrust>
   <bypassratio>     0.0 </bypassratio>
   <tsfc>            0.98 </tsfc>
   <atsfc>           1.96 </atsfc>
@@ -21,7 +21,7 @@
   <idlen2>         53.0 </idlen2>
   <maxn1>         100.0 </maxn1>
   <maxn2>         100.0 </maxn2>
-  <augmented>         1 </augmented>
+  <augmented>         0 </augmented>
   <augmethod>         1 </augmethod>
   <injected>          0 </injected>
 
