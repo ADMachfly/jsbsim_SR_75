@@ -1,6 +1,7 @@
 <?xml version="1.0"?>
 
 <initialize name="SR75 cruise test">
+
   <latitude unit="DEG">32.5378085</latitude>
   <longitude unit="DEG">74.3661944</longitude>
 
@@ -9,11 +10,14 @@
   <!-- 69 m/s = 134.1 knots -->
   <vt unit="KTS">134.1</vt>
 
-  <!-- Force initial lift-producing AoA -->
-  <alpha unit="DEG">6.0</alpha>
-
+  <!-- Level flight path -->
   <gamma unit="DEG">0.0</gamma>
+
+  <!-- Heading -->
   <psi unit="DEG">315</psi>
+
+  <!-- Level wings and mild cruise pitch -->
   <phi unit="DEG">0.0</phi>
-  <theta unit="DEG">6.0</theta>
+  <theta unit="DEG">3.0</theta>
+
 </initialize>

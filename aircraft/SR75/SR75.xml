@@ -169,7 +169,7 @@
     <input>fcs/elevator-cmd-norm</input>
 
     <!-- Temporary nose-up elevator trim for standalone JSBSim cruise test -->
-    <bias>-0.10</bias>
+    <bias>0.0</bias>
 
     <clipto>
       <min>-1</min>
@@ -245,21 +245,27 @@
     </function>
   </axis>
 
-  <axis name="PITCH">
+ <axis name="PITCH">
   <function name="aero/sr75/pitch_moment_safe">
-    <description>SR-75 very soft pitch stabilizing moment</description>
+    <description>SR-75 stronger pitch attitude stabilizer v3</description>
     <product>
       <property>aero/qbar-psf</property>
       <property>metrics/Sw-sqft</property>
       <property>metrics/cbarw-ft</property>
 
       <sum>
-        <!-- Very small trim moment -->
-        <value>0.0</value>
+        <!-- Trim target: about +3 deg pitch -->
+        <value>0.0085</value>
 
-        <!-- Very gentle pitch damping -->
+        <!-- Stronger pitch attitude restoration -->
         <product>
-          <value>-0.02</value>
+          <value>-0.17</value>
+          <property>attitude/theta-rad</property>
+        </product>
+
+        <!-- Pitch-rate damping -->
+        <product>
+          <value>-0.32</value>
           <property>velocities/q-aero-rad_sec</property>
         </product>
       </sum>
@@ -274,13 +280,8 @@
       <property>aero/qbar-psf</property>
       <property>metrics/Sw-sqft</property>
       <property>metrics/bw-ft</property>
-
-      <sum>
-        <product>
-          <value>-0.02</value>
-          <property>velocities/p-aero-rad_sec</property>
-        </product>
-      </sum>
+      <value>-0.02</value>
+      <property>velocities/p-aero-rad_sec</property>
     </product>
   </function>
 </axis>
@@ -292,13 +293,8 @@
       <property>aero/qbar-psf</property>
       <property>metrics/Sw-sqft</property>
       <property>metrics/bw-ft</property>
-
-      <sum>
-        <product>
-          <value>-0.02</value>
-          <property>velocities/r-aero-rad_sec</property>
-        </product>
-      </sum>
+      <value>-0.02</value>
+      <property>velocities/r-aero-rad_sec</property>
     </product>
   </function>
 </axis>
