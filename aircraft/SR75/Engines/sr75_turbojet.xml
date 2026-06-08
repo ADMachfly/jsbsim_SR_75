@@ -1,0 +1,55 @@
+<?xml version="1.0"?>
+
+<turbine_engine name="SR75_Turbojet">
+
+  <!--
+    SR-75 simple turbojet approximation.
+    Assumed thrust per engine: 400 N = 89.9 lbf.
+    Two engines give total thrust of approximately 800 N.
+    This replaces the oversized J79-style template during SR-75 setup.
+  -->
+
+  <milthrust>89.9</milthrust>
+  <maxthrust>89.9</maxthrust>
+
+  <bypassratio>0.0</bypassratio>
+
+  <!-- Placeholder TSFC values. Replace after engine data is available. -->
+  <tsfc>1.0</tsfc>
+  <atsfc>1.0</atsfc>
+
+  <idlen1>30.0</idlen1>
+  <idlen2>60.0</idlen2>
+  <maxn1>100.0</maxn1>
+  <maxn2>100.0</maxn2>
+
+  <augmented>0</augmented>
+  <injected>0</injected>
+
+  <function name="IdleThrust">
+    <table>
+      <independentVar lookup="row">velocities/mach</independentVar>
+      <independentVar lookup="column">atmosphere/density-altitude</independentVar>
+      <tableData>
+               0       10000   20000   30000
+        0.0    0.10    0.08    0.06    0.04
+        0.3    0.10    0.08    0.06    0.04
+        0.6    0.08    0.06    0.05    0.03
+      </tableData>
+    </table>
+  </function>
+
+  <function name="MilThrust">
+    <table>
+      <independentVar lookup="row">velocities/mach</independentVar>
+      <independentVar lookup="column">atmosphere/density-altitude</independentVar>
+      <tableData>
+               0       10000   20000   30000
+        0.0    1.00    0.80    0.60    0.45
+        0.3    1.00    0.82    0.62    0.46
+        0.6    0.95    0.78    0.58    0.42
+      </tableData>
+    </table>
+  </function>
+
+</turbine_engine>
