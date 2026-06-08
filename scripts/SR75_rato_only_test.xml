@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+
+<runscript name="SR75 RATO only ignition cutoff separation test">
+
+  <description>
+    SR-75 RATO-only test.
+    No cruise logic.
+    RATO thrust = 3.5 kN.
+    RATO ON from 0.2 sec to 3.2 sec.
+    RATO separation flag at 3.4 sec.
+  </description>
+
+  <use aircraft="SR75" initialize="rato_init"/>
+
+  <run start="0.0" end="8.0" dt="0.008333">
+
+    <event name="RATO ignition">
+      <condition>simulation/sim-time-sec ge 0.2</condition>
+      <set name="fcs/rato-enable-cmd-norm" value="1"/>
+      <set name="fcs/rato-separated-cmd-norm" value="0"/>
+    </event>
+
+    <event name="RATO cutoff">
+      <condition>simulation/sim-time-sec ge 3.2</condition>
+      <set name="fcs/rato-enable-cmd-norm" value="0"/>
+    </event>
+
+    <event name="RATO separation flag">
+      <condition>simulation/sim-time-sec ge 3.4</condition>
+      <set name="fcs/rato-separated-cmd-norm" value="1"/>
+    </event>
+
+  </run>
+
+</runscript>
