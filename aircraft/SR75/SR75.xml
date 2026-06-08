@@ -153,7 +153,7 @@
 
     <channel name="Throttle">
   <summer name="Throttle Command">
-    <bias>0.75</bias>
+    <bias>0.35</bias>
     <clipto>
       <min>0</min>
       <max>1</max>
@@ -207,88 +207,171 @@
   <!-- Basic aerodynamic model -->
 <aerodynamics>
 
-  <!-- Stable SR-75 lift baseline -->
+  <!--
+    SR-75 realistic aero v1
+
+    This is the first realistic-physics step after the stable constant-lift baseline.
+
+    Current convention note:
+    In our JSBSim runs, alpha became negative during the cruise test.
+    Therefore this first alpha-based lift model uses:
+      CL = CL0 - CL_alpha * alpha-rad
+
+    This is intentional for the current body/wind sign convention.
+  -->
+
+  <!-- Lift: qbar * wing area * CL -->
   <axis name="LIFT">
-    <function name="aero/sr75/lift_force">
-      <description>SR-75 stable constant cruise lift baseline</description>
-      <product>
-        <property>aero/qbar-psf</property>
-        <property>metrics/Sw-sqft</property>
-        <value>0.58</value>
-      </product>
-    </function>
-  </axis>
 
-  <!-- Baseline drag -->
+  <function name="aero/sr75/CL">
+    <description>SR-75 bounded lift coefficient v4 softer high-alpha table</description>
+    <table>
+      <independentVar lookup="row">aero/alpha-rad</independentVar>
+      <tableData>
+        -2.10  0.12
+        -1.50  0.18
+        -1.00  0.30
+        -0.70  0.38
+        -0.50  0.52
+        -0.30  0.59
+        -0.20  0.55
+         0.00  0.42
+         0.20  0.30
+         0.40  0.20
+         0.60  0.15
+         1.00  0.12
+         1.50  0.10
+         2.10  0.08
+         3.14  0.05
+      </tableData>
+    </table>
+  </function>
+
+  <function name="aero/sr75/lift_force">
+    <description>SR-75 bounded alpha-based lift force v4</description>
+    <product>
+      <property>aero/qbar-psf</property>
+      <property>metrics/Sw-sqft</property>
+      <property>aero/sr75/CL</property>
+    </product>
+  </function>
+
+</axis>
+
+  <!-- Drag: qbar * wing area * CD -->
   <axis name="DRAG">
+    <function name="aero/sr75/CD">
+      <description>SR-75 drag coefficient</description>
+      <sum>
+        <!-- Zero-lift drag -->
+        <value>0.025</value>
+
+        <!-- Induced drag approximation: K * CL^2 -->
+        <product>
+          <value>0.04</value>
+          <property>aero/sr75/CL</property>
+          <property>aero/sr75/CL</property>
+        </product>
+
+        <!-- Extra drag due to elevator deflection -->
+        <product>
+          <value>0.03</value>
+          <property>fcs/elevator-pos-norm</property>
+          <property>fcs/elevator-pos-norm</property>
+        </product>
+      </sum>
+    </function>
+
     <function name="aero/sr75/drag_force">
-      <description>SR-75 scaled drag force test</description>
+      <description>SR-75 alpha-based drag force</description>
       <product>
         <property>aero/qbar-psf</property>
         <property>metrics/Sw-sqft</property>
-        <sum>
-          <value>0.035</value>
-          <product>
-            <value>0.06</value>
-            <property>fcs/elevator-pos-norm</property>
-            <property>fcs/elevator-pos-norm</property>
-          </product>
-        </sum>
+        <property>aero/sr75/CD</property>
       </product>
     </function>
   </axis>
 
-  <!-- Pitch stabilizer v3 -->
+  <!--
+    Pitch moment.
+    Still conservative because the aircraft was previously sensitive in pitch.
+    This is more physical than the pure debug stabilizer, but still safe.
+  -->
   <axis name="PITCH">
-    <function name="aero/sr75/pitch_moment_safe">
-      <description>SR-75 pitch attitude stabilizer v3</description>
+  <function name="aero/sr75/Cm">
+    <description>SR-75 pitch moment coefficient v2</description>
+    <sum>
+      <value>0.010</value>
+
       <product>
-        <property>aero/qbar-psf</property>
-        <property>metrics/Sw-sqft</property>
-        <property>metrics/cbarw-ft</property>
-        <sum>
-          <value>0.0085</value>
-          <product>
-            <value>-0.17</value>
-            <property>attitude/theta-rad</property>
-          </product>
-          <product>
-            <value>-0.32</value>
-            <property>velocities/q-aero-rad_sec</property>
-          </product>
-        </sum>
+        <value>-0.22</value>
+        <property>attitude/theta-rad</property>
       </product>
-    </function>
-  </axis>
+
+      <product>
+        <value>-0.55</value>
+        <property>velocities/q-aero-rad_sec</property>
+      </product>
+
+      <product>
+        <value>0.04</value>
+        <property>fcs/elevator-pos-norm</property>
+      </product>
+    </sum>
+  </function>
+
+  <function name="aero/sr75/pitch_moment_safe">
+    <description>SR-75 pitch moment</description>
+    <product>
+      <property>aero/qbar-psf</property>
+      <property>metrics/Sw-sqft</property>
+      <property>metrics/cbarw-ft</property>
+      <property>aero/sr75/Cm</property>
+    </product>
+  </function>
+</axis>
 
   <!-- Roll damping -->
   <axis name="ROLL">
-    <function name="aero/sr75/roll_moment_safe">
-      <description>SR-75 basic roll damping</description>
-      <product>
-        <property>aero/qbar-psf</property>
-        <property>metrics/Sw-sqft</property>
-        <property>metrics/bw-ft</property>
-        <value>-0.02</value>
-        <property>velocities/p-aero-rad_sec</property>
-      </product>
-    </function>
-  </axis>
+  <function name="aero/sr75/Cl">
+    <description>SR-75 roll damping coefficient safe v3</description>
+    <product>
+      <value>-0.02</value>
+      <property>velocities/p-aero-rad_sec</property>
+    </product>
+  </function>
+
+  <function name="aero/sr75/roll_moment_safe">
+    <description>SR-75 roll moment</description>
+    <product>
+      <property>aero/qbar-psf</property>
+      <property>metrics/Sw-sqft</property>
+      <property>metrics/bw-ft</property>
+      <property>aero/sr75/Cl</property>
+    </product>
+  </function>
+</axis>
 
   <!-- Yaw damping -->
   <axis name="YAW">
-    <function name="aero/sr75/yaw_moment_safe">
-      <description>SR-75 basic yaw damping</description>
-      <product>
-        <property>aero/qbar-psf</property>
-        <property>metrics/Sw-sqft</property>
-        <property>metrics/bw-ft</property>
-        <value>-0.02</value>
-        <property>velocities/r-aero-rad_sec</property>
-      </product>
-    </function>
-  </axis>
+  <function name="aero/sr75/Cn">
+    <description>SR-75 yaw damping coefficient safe v3</description>
+    <product>
+      <value>-0.02</value>
+      <property>velocities/r-aero-rad_sec</property>
+    </product>
+  </function>
 
+  <function name="aero/sr75/yaw_moment_safe">
+    <description>SR-75 yaw moment</description>
+    <product>
+      <property>aero/qbar-psf</property>
+      <property>metrics/Sw-sqft</property>
+      <property>metrics/bw-ft</property>
+      <property>aero/sr75/Cn</property>
+    </product>
+  </function>
+</axis>
 </aerodynamics>
 
  <!-- SR-75 debug output for cruise tuning -->
@@ -310,6 +393,10 @@
     <property>aero/alpha-deg</property>
     <property>aero/beta-deg</property>
     <property>aero/qbar-psf</property>
+
+    <property>aero/sr75/CL</property>
+    <property>aero/sr75/CD</property>
+    <property>aero/sr75/Cm</property>
 
     <property>velocities/p-aero-rad_sec</property>
     <property>velocities/q-aero-rad_sec</property>
