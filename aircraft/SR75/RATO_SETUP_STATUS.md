@@ -90,3 +90,32 @@ JSBSim should physically respond by:
 - removing RATO thrust
 - applying booster mass/CG/inertia effects
 - removing booster mass after separation
+
+---
+
+## Phase 3 Update — Static Booster Mass Placeholder
+
+A static RATO booster point mass has been added to SR75.xml.
+
+| Parameter | Value |
+|---|---:|
+| Booster mass | 10 kg |
+| Propellant mass assumption | 8 kg |
+| Dry mass assumption | 2 kg |
+| Booster x | -0.6 m |
+| Booster y | 0.0 m |
+| Booster z | -0.10 m |
+
+Current implementation:
+
+- Booster mass is attached as a static point mass.
+- RATO thrust timing remains active from 0.2 sec to 3.2 sec.
+- Separation flag activates after 3.4 sec.
+- Booster mass is not dynamically removed yet.
+
+Pending later:
+
+- Propellant burn mass reduction.
+- Dry booster mass removal after separation.
+- CG/inertia update after separation.
+- Proper mounted RATO force instead of negative drag-axis approximation.

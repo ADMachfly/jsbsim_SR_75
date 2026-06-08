@@ -60,6 +60,29 @@
       <y>0.0</y>
       <z>-0.05</z>
     </location>
+
+    <!--
+      RATO booster attached mass placeholder.
+
+      Assumed values:
+      - Total booster mass: 10 kg
+      - Propellant mass: 8 kg
+      - Dry mass: 2 kg
+      - Mount location: x=-0.6 m, y=0.0 m, z=-0.10 m
+
+      Current limitation:
+      This mass is static/attached for the RATO setup test.
+      Dynamic mass removal after separation will be implemented later.
+    -->
+    <pointmass name="RATO_BOOSTER_ATTACHED">
+      <weight unit="KG">10.0</weight>
+      <location name="POINTMASS" unit="M">
+        <x>-0.6</x>
+        <y>0.0</y>
+        <z>-0.10</z>
+      </location>
+    </pointmass>
+
   </mass_balance>
 
   <!-- Simple landing contact points -->
