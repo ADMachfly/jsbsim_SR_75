@@ -9,6 +9,13 @@
     <description>SR-75 basic 6-DOF JSBSim model</description>
   </fileheader>
 
+  <!-- RATO command properties: default OFF -->
+  <property value="0">fcs/rato-enable-cmd-norm</property>
+  <property value="0">fcs/rato-separated-cmd-norm</property>
+  <property value="0">fcs/rato-enable-norm</property>
+  <property value="0">fcs/rato-separated-norm</property>
+
+
   <!-- Basic aircraft geometry -->
   <metrics>
     <wingarea unit="M2">1.0</wingarea>
@@ -175,7 +182,7 @@
 
     <channel name="Throttle">
   <summer name="Throttle Command">
-    <bias>0.35</bias>
+    <bias>0.0</bias>
     <clipto>
       <min>0</min>
       <max>1</max>
@@ -281,6 +288,8 @@
 
     </channel>
 
+
+
   </flight_control>
 
   <!-- Basic aerodynamic model -->
@@ -313,6 +322,56 @@
         <property>aero/qbar-psf</property>
         <property>metrics/Sw-sqft</property>
         <value>0.035</value>
+      </product>
+    </function>
+
+    <!--
+      RATO-only internal time schedule.
+      No cruise logic.
+      No external command property.
+
+      RATO ON:  0.2 sec to 3.2 sec
+      RATO OFF: after 3.2 sec
+      Separation flag: after 3.4 sec
+    -->
+
+    <function name="aero/sr75/rato_enable_schedule">
+      <description>SR-75 RATO enable schedule</description>
+      <table>
+        <independentVar lookup="row">simulation/sim-time-sec</independentVar>
+        <tableData>
+          0.000  0
+          0.199  0
+          0.200  1
+          3.200  1
+          3.201  0
+          8.000  0
+        </tableData>
+      </table>
+    </function>
+
+    <function name="aero/sr75/rato_separated_schedule">
+      <description>SR-75 RATO separation schedule</description>
+      <table>
+        <independentVar lookup="row">simulation/sim-time-sec</independentVar>
+        <tableData>
+          0.000  0
+          3.399  0
+          3.400  1
+          8.000  1
+        </tableData>
+      </table>
+    </function>
+
+    <!--
+      RATO thrust = 3.5 kN = 786.8 lbf.
+      Negative DRAG-axis value is used as forward thrust in this first RATO-only test.
+    -->
+    <function name="aero/sr75/rato_thrust_lbf">
+      <description>SR-75 RATO 3.5 kN forward thrust</description>
+      <product>
+        <value>-786.8</value>
+        <property>aero/sr75/rato_enable_schedule</property>
       </product>
     </function>
   </axis>
@@ -410,6 +469,9 @@
 
     <property>aero/sr75/lift_force</property> 
     <property>aero/sr75/drag_force</property>
+    <property>aero/sr75/rato_enable_schedule</property>
+    <property>aero/sr75/rato_separated_schedule</property>
+    <property>aero/sr75/rato_thrust_lbf</property>
   </output>
 
 </fdm_config>
