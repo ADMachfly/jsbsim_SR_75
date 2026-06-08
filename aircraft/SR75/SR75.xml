@@ -427,6 +427,29 @@
         </sum>
       </product>
     </function>
+
+    <!--
+      RATO mounted-force pitch moment approximation.
+
+      Current RATO thrust is applied as forward force through negative DRAG-axis.
+      This additional pitch moment approximates the effect of the booster being
+      mounted below/behind the CG.
+
+      Assumed:
+      - RATO thrust = 786.8 lbf
+      - RATO mount z offset from CG ≈ -0.05 m = -0.164 ft
+      - Pitch moment magnitude ≈ 130 ft-lbf
+
+      Sign may need validation after exact CAD mount and JSBSim axis convention.
+    -->
+    <function name="aero/sr75/rato_pitch_moment_lbf_ft">
+      <description>SR-75 RATO mounted pitch moment approximation</description>
+      <product>
+        <value>130.0</value>
+        <property>aero/sr75/rato_enable_schedule</property>
+      </product>
+    </function>
+
   </axis>
 
   <axis name="ROLL">
@@ -495,6 +518,7 @@
     <property>aero/sr75/rato_enable_schedule</property>
     <property>aero/sr75/rato_separated_schedule</property>
     <property>aero/sr75/rato_thrust_lbf</property>
+    <property>aero/sr75/rato_pitch_moment_lbf_ft</property>
   </output>
 
 </fdm_config>

@@ -119,3 +119,67 @@ Pending later:
 - Dry booster mass removal after separation.
 - CG/inertia update after separation.
 - Proper mounted RATO force instead of negative drag-axis approximation.
+
+---
+
+## Phase 4 Update — Mounted RATO Force Approximation
+
+A RATO pitch moment approximation has been added.
+
+Current force model:
+
+- RATO forward thrust is still applied as negative DRAG-axis force.
+- Additional pitch moment approximates the RATO mount offset from CG.
+
+Assumed values:
+
+| Parameter | Value |
+|---|---:|
+| RATO thrust | 786.8 lbf |
+| RATO mount z | -0.10 m |
+| CG z | -0.05 m |
+| Approx z offset | -0.05 m / -0.164 ft |
+| Approx pitch moment | 130 ft-lbf |
+
+New debug output:
+
+- aero/sr75/rato_pitch_moment_lbf_ft
+
+Current limitation:
+
+- This is not yet a fully mounted external-force model.
+- Sign must be validated with exact CAD and JSBSim moment convention.
+- Proper mounted force should later replace the current negative-drag + pitch-moment approximation.
+
+---
+
+## Pending Dynamic Mass Removal
+
+Current state:
+
+- Static booster mass is included as RATO_BOOSTER_ATTACHED.
+- RATO separation flag activates after 3.4 sec.
+- Booster mass is not yet dynamically removed.
+
+Reason:
+
+- The current pointmass method is static.
+- Dynamic mass removal must be implemented carefully to avoid invalid mass/inertia states.
+
+Planned future behavior:
+
+Before separation:
+
+- SR-75 mass + fuel + RATO booster mass
+
+After separation:
+
+- SR-75 mass + fuel
+- RATO booster dry mass removed
+- CG and inertia updated
+
+Planned approaches:
+
+1. Use a proper separable mass method if supported cleanly.
+2. Use a fuel/tank-style workaround for propellant burn.
+3. Let ArduPilot command separation later, while JSBSim applies mass/CG update.
