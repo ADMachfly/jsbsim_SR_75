@@ -1,44 +1,81 @@
 <?xml version="1.0"?>
 
-<turbine_engine name="SR75_Turbojet">
+<turbine_engine name="SR75_Turbojet_425N">
 
   <!--
-    SR-75 simple turbojet approximation.
-    Assumed thrust per engine: 400 N = 89.9 lbf.
-    Two engines give total thrust of approximately 800 N.
-    This replaces the oversized J79-style template during SR-75 setup.
+    SR-75 turbojet model based on provided engine data.
+
+    Given data:
+    - Pressure ratio: 3.8
+    - Mass flow: 0.67 kg/s
+    - Full-load fuel consumption: 1392 ml/min
+    - Idle fuel consumption: 200 ml/min
+    - Engine weight: 4010 g
+    - Diameter: 148.4 mm
+    - Length: 390 mm
+    - EGT: 480–750 deg C
+    - Idle RPM: 30000 rpm
+    - Max RPM: 98000 rpm
+    - Idle thrust: 14 N
+    - Max thrust: 425 N
+    - Exhaust velocity: 2122 km/h
+    - Exhaust gas power: 116.4 kW
+    - SFC at max RPM: 0.157 kg/N/hr
+
+    JSBSim turbine thrust units are lbf.
+    425 N = 95.55 lbf
+    14 N = 3.15 lbf
+    SFC 0.157 kg/N/hr ≈ 1.54 lb/lbf/hr
   -->
 
-  <milthrust>89.9</milthrust>
-  <maxthrust>89.9</maxthrust>
+  <!-- Max dry thrust per engine -->
+  <milthrust>95.55</milthrust>
+  <maxthrust>95.55</maxthrust>
 
   <bypassratio>0.0</bypassratio>
 
-  <!-- Placeholder TSFC values. Replace after engine data is available. -->
-  <tsfc>1.0</tsfc>
-  <atsfc>1.0</atsfc>
+  <!--
+    TSFC is converted from 0.157 kg/N/hr.
+    0.157 kg/N/hr ≈ 1.54 lb/lbf/hr.
+  -->
+  <tsfc>1.54</tsfc>
+  <atsfc>1.54</atsfc>
 
-  <idlen1>30.0</idlen1>
-  <idlen2>60.0</idlen2>
+  <!-- Idle RPM ratio: 30000 / 98000 = 30.6% -->
+  <idlen1>30.6</idlen1>
+  <idlen2>30.6</idlen2>
+
   <maxn1>100.0</maxn1>
   <maxn2>100.0</maxn2>
 
   <augmented>0</augmented>
   <injected>0</injected>
 
+  <!--
+    Idle thrust table.
+    Sea-level idle thrust target:
+    14 N / 425 N = 0.033.
+    So idle thrust multiplier at sea level is about 0.033.
+  -->
   <function name="IdleThrust">
     <table>
       <independentVar lookup="row">velocities/mach</independentVar>
       <independentVar lookup="column">atmosphere/density-altitude</independentVar>
       <tableData>
                0       10000   20000   30000
-        0.0    0.10    0.08    0.06    0.04
-        0.3    0.10    0.08    0.06    0.04
-        0.6    0.08    0.06    0.05    0.03
+        0.0    0.033   0.026   0.020   0.015
+        0.3    0.033   0.026   0.020   0.015
+        0.6    0.030   0.024   0.018   0.013
+        0.8    0.028   0.022   0.016   0.012
       </tableData>
     </table>
   </function>
 
+  <!--
+    Military/max thrust lapse table.
+    Sea-level full thrust = 1.0 × 95.55 lbf = 425 N.
+    Values at altitude are assumed until actual thrust lapse data is available.
+  -->
   <function name="MilThrust">
     <table>
       <independentVar lookup="row">velocities/mach</independentVar>
@@ -48,6 +85,7 @@
         0.0    1.00    0.80    0.60    0.45
         0.3    1.00    0.82    0.62    0.46
         0.6    0.95    0.78    0.58    0.42
+        0.8    0.90    0.72    0.54    0.38
       </tableData>
     </table>
   </function>

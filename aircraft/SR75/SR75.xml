@@ -18,7 +18,7 @@
 
   <!-- Basic aircraft geometry -->
   <metrics>
-    <wingarea unit="M2">1.0</wingarea>
+    <wingarea unit="M2">1.35</wingarea>
     <wingspan unit="M">1.6</wingspan>
     <chord unit="M">0.625</chord>
 
@@ -48,12 +48,12 @@
 
   <!-- Mass and inertia -->
   <mass_balance>
-    <ixx unit="KG*M2">18.0</ixx>
-    <iyy unit="KG*M2">45.0</iyy>
-    <izz unit="KG*M2">55.0</izz>
+    <ixx unit="KG*M2">19.0</ixx>
+    <iyy unit="KG*M2">34.14</iyy>
+    <izz unit="KG*M2">33.7</izz>
     <ixz unit="KG*M2">0.0</ixz>
 
-    <emptywt unit="KG">82.5</emptywt>
+    <emptywt unit="KG">80.0</emptywt>
 
     <location name="CG" unit="M">
       <x>-0.15</x>
@@ -160,8 +160,8 @@
       <y>0.0</y>
       <z>0.0</z>
     </location>
-    <capacity unit="KG">20</capacity>
-    <contents unit="KG">20</contents>
+    <capacity unit="KG">0</capacity>
+    <contents unit="KG">0</contents>
   </tank>
 
   <!-- Left turbojet -->
@@ -393,7 +393,7 @@
     <function name="aero/sr75/rato_thrust_lbf">
       <description>SR-75 RATO 3.5 kN forward thrust</description>
       <product>
-        <value>-786.8</value>
+        <value>-1303.9</value>
         <property>aero/sr75/rato_enable_schedule</property>
       </product>
     </function>
@@ -445,7 +445,7 @@
     <function name="aero/sr75/rato_pitch_moment_lbf_ft">
       <description>SR-75 RATO mounted pitch moment approximation</description>
       <product>
-        <value>130.0</value>
+        <value>214.0</value>
         <property>aero/sr75/rato_enable_schedule</property>
       </product>
     </function>

@@ -15,7 +15,7 @@
 
   <!-- Assumed launch rail angle -->
   <phi unit="DEG">0.0</phi>
-  <theta unit="DEG">12.0</theta>
+  <theta unit="DEG">10.0</theta>
 
   <gamma unit="DEG">0.0</gamma>
 
