@@ -81,3 +81,31 @@ Therefore, JSBSim fuel tank mass is currently set to 0 kg to avoid double-counti
 The only additional mass currently added is:
 
 - RATO_BOOSTER_ATTACHED = 10 kg
+
+---
+
+## Control Surface Parameters Based on Visual Reference
+
+The uploaded SR-75 top/side visual reference is used for the current control surface layout.
+
+| Surface | x | y | z | Area | Max deflection | Servo rate |
+|---|---:|---:|---:|---:|---:|---:|
+| Left elevon | -0.55 m | -0.55 m | 0.00 m | 0.055 m² | ±25° | 120°/s |
+| Right elevon | -0.55 m | +0.55 m | 0.00 m | 0.055 m² | ±25° | 120°/s |
+| Left rudder | -0.62 m | -0.32 m | +0.18 m | 0.035 m² | ±25° | 100°/s |
+| Right rudder | -0.62 m | +0.32 m | +0.18 m | 0.035 m² | ±25° | 100°/s |
+
+Control mixer:
+
+Left elevon  = elevator + aileron  
+Right elevon = elevator - aileron  
+Left rudder  = rudder  
+Right rudder = rudder  
+
+Current deflection output convention:
+
+- normalized command ±1 equals ±25 degrees
+- fcs/left-elevon-pos-deg
+- fcs/right-elevon-pos-deg
+- fcs/left-rudder-pos-deg
+- fcs/right-rudder-pos-deg

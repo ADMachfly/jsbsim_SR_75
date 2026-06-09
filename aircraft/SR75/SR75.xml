@@ -313,6 +313,42 @@
 
 
 
+
+    <channel name="Control Surface Deflection Degrees">
+
+      <!--
+        Converts normalized surface commands to approximate physical deflection in degrees.
+        Current assumed max deflection:
+        elevons: ±25 deg
+        rudders: ±25 deg
+      -->
+
+      <pure_gain name="Left Elevon Degrees">
+        <input>fcs/left-elevon-pos-norm</input>
+        <gain>25.0</gain>
+        <output>fcs/left-elevon-pos-deg</output>
+      </pure_gain>
+
+      <pure_gain name="Right Elevon Degrees">
+        <input>fcs/right-elevon-pos-norm</input>
+        <gain>25.0</gain>
+        <output>fcs/right-elevon-pos-deg</output>
+      </pure_gain>
+
+      <pure_gain name="Left Rudder Degrees">
+        <input>fcs/left-rudder-pos-norm</input>
+        <gain>25.0</gain>
+        <output>fcs/left-rudder-pos-deg</output>
+      </pure_gain>
+
+      <pure_gain name="Right Rudder Degrees">
+        <input>fcs/right-rudder-pos-norm</input>
+        <gain>25.0</gain>
+        <output>fcs/right-rudder-pos-deg</output>
+      </pure_gain>
+
+    </channel>
+
   </flight_control>
 
   <!-- Basic aerodynamic model -->
@@ -512,6 +548,10 @@
     <property>fcs/right-elevon-pos-norm</property>
     <property>fcs/left-rudder-pos-norm</property>
     <property>fcs/right-rudder-pos-norm</property>
+    <property>fcs/left-elevon-pos-deg</property>
+    <property>fcs/right-elevon-pos-deg</property>
+    <property>fcs/left-rudder-pos-deg</property>
+    <property>fcs/right-rudder-pos-deg</property>
 
     <property>aero/sr75/lift_force</property> 
     <property>aero/sr75/drag_force</property>
