@@ -183,3 +183,39 @@ Planned approaches:
 1. Use a proper separable mass method if supported cleanly.
 2. Use a fuel/tank-style workaround for propellant burn.
 3. Let ArduPilot command separation later, while JSBSim applies mass/CG update.
+
+---
+
+## Updated RATO Parameters From Provided Inputs
+
+| Parameter | Value |
+|---|---:|
+| RATO thrust | 5.8 kN |
+| RATO thrust | 5800 N |
+| RATO thrust | 1303.9 lbf |
+| Burn time | 3 sec |
+| Booster total mass | 10 kg |
+| Propellant mass | 9 kg |
+| Dry mass assumption | 1 kg |
+| Launch rail angle | 10° |
+| Launch rail length | 3 m |
+| Rail height above ground | 1 m |
+| Max acceleration target | 6 g |
+| Separation distance limit | max up to 2 km |
+
+## Current JSBSim Implementation
+
+Implemented:
+
+- RATO thrust force = -1303.9 lbf during burn
+- RATO pitch moment approximation = 214 ft-lbf during burn
+- RATO enable schedule active from 0.2 sec to 3.2 sec
+- RATO separation flag active after 3.4 sec
+- Static booster point mass = 10 kg
+
+Pending for final system integration:
+
+- dynamic propellant burn mass reduction
+- dry booster mass removal after separation
+- distance-based separation up to 2 km
+- ArduPilot-controlled ignition, cutoff, and separation

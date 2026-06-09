@@ -160,8 +160,8 @@
       <y>0.0</y>
       <z>0.0</z>
     </location>
-    <capacity unit="KG">0</capacity>
-    <contents unit="KG">0</contents>
+    <capacity unit="KG">0.001</capacity>
+    <contents unit="KG">0.0</contents>
   </tank>
 
   <!-- Left turbojet -->
