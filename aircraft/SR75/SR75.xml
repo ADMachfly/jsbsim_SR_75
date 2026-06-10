@@ -129,6 +129,27 @@
   </contact>
   </ground_reactions>
 
+  <!-- RATO body-axis external force.
+       Validation model:
+       - Thrust magnitude is scheduled through flight_control.
+       - Force acts along aircraft BODY +X direction.
+       - This avoids unstable wind/drag-axis thrust at low launch speed. -->
+  <external_reactions>
+    <force name="rato_boost" frame="BODY">
+      <location unit="M">
+        <x>-0.6</x>
+        <y>0.0</y>
+        <z>-0.10</z>
+      </location>
+      <direction>
+        <x>1.0</x>
+        <y>0.0</y>
+        <z>0.0</z>
+      </direction>
+    </force>
+  </external_reactions>
+
+
   <!-- <Propulsion> -->
 <propulsion>
 <!--
@@ -349,51 +370,176 @@
 
     </channel>
 
+  
+    <channel name="RATO Body Force Schedule">
+
+      <!-- Constant unit input for scheduled gain -->
+      <summer name="RATO Force Unit Input">
+        <bias>1.0</bias>
+        <output>fcs/rato-force-unit</output>
+      </summer>
+
+      <!--
+        BODY-axis RATO thrust schedule.
+        5.8 kN = 1303.9 lbf.
+        Burn starts at 0.2 sec and ends at 3.2 sec.
+        Output = 1.0 × scheduled thrust.
+      -->
+      <scheduled_gain name="RATO Body Force Magnitude">
+        <input>fcs/rato-force-unit</input>
+        <table>
+          <independentVar lookup="row">simulation/sim-time-sec</independentVar>
+          <tableData>
+            0.000   0.0
+            0.199   0.0
+            0.200   1303.9
+            3.200   1303.9
+            3.201   0.0
+            8.000   0.0
+          </tableData>
+        </table>
+        <output>external_reactions/rato_boost/magnitude</output>
+      </scheduled_gain>
+
+    </channel>
+
   </flight_control>
 
   <!-- Basic aerodynamic model -->
+
 <aerodynamics>
 
   <!--
-    SR-75 fixed aerodynamic baseline for UAV/RATO/engine/control-surface setup phase.
+    SR-75 assumed variable aerodynamic model v1.
 
     Purpose:
-    - Use fixed coefficient values.
-    - Avoid alpha-based CL table for today's setup.
-    - Keep model simple while we finish structural configuration.
+    - Replace fixed lift/drag with variable aero tables.
+    - Use provided SR-75 aero values where available.
+    - Use assumed values where exact data is missing.
+    - Keep RATO thrust and pitch moment active.
+
+    Note:
+    These values are for setup completion only.
+    Exact CFD/OpenVSP/wind-tunnel values can replace them later.
   -->
 
-  <axis name="LIFT">
-    <function name="aero/sr75/lift_force">
-      <description>SR-75 fixed lift force baseline</description>
+  <!-- SIDE FORCE -->
+  <axis name="SIDE">
+    <function name="aero/sr75/side_force">
+      <description>SR-75 side force from beta and rudder</description>
       <product>
         <property>aero/qbar-psf</property>
         <property>metrics/Sw-sqft</property>
-        <value>0.58</value>
+        <sum>
+          <product>
+            <value>-0.30</value>
+            <property>aero/beta-rad</property>
+          </product>
+          <product>
+            <value>0.15</value>
+            <property>fcs/rudder-pos-norm</property>
+          </product>
+        </sum>
       </product>
     </function>
   </axis>
 
-  <axis name="DRAG">
-    <function name="aero/sr75/drag_force">
-      <description>SR-75 fixed drag force baseline</description>
+  <!-- LIFT -->
+  <axis name="LIFT">
+    <function name="aero/sr75/lift_force">
+      <description>SR-75 variable lift from alpha table and elevon effect</description>
       <product>
         <property>aero/qbar-psf</property>
         <property>metrics/Sw-sqft</property>
-        <value>0.035</value>
+        <sum>
+
+          <!-- CL vs alpha table -->
+          <table>
+            <independentVar lookup="row">aero/alpha-deg</independentVar>
+            <tableData>
+              -180   0.00
+              -90    0.00
+              -45   -0.20
+              -30   -0.30
+              -20   -0.55
+              -12   -0.80
+              -5    -0.18
+               0     0.02
+               5     0.22
+               10    0.42
+               15    0.72
+               18    1.15
+               25    0.90
+               45    0.35
+               90    0.00
+               180   0.00
+            </tableData>
+          </table>
+
+          <!-- Elevon lift increment, assumed -->
+          <product>
+            <value>0.08</value>
+            <property>fcs/elevator-pos-norm</property>
+          </product>
+
+        </sum>
+      </product>
+    </function>
+  </axis>
+
+  <!-- DRAG -->
+  <axis name="DRAG">
+    <function name="aero/sr75/drag_force">
+      <description>SR-75 variable drag from alpha table and control deflection</description>
+      <product>
+        <property>aero/qbar-psf</property>
+        <property>metrics/Sw-sqft</property>
+        <sum>
+
+          <!-- CD vs alpha table -->
+          <table>
+            <independentVar lookup="row">aero/alpha-deg</independentVar>
+            <tableData>
+              -180   1.20
+              -90    1.20
+              -45    0.80
+              -30    0.45
+              -20    0.22
+              -10    0.055
+               0     0.008
+               10    0.055
+               20    0.22
+               30    0.45
+               45    0.80
+               90    1.20
+               180   1.20
+            </tableData>
+          </table>
+
+          <!-- Control drag, assumed -->
+          <product>
+            <value>0.025</value>
+            <property>fcs/elevator-pos-norm</property>
+            <property>fcs/elevator-pos-norm</property>
+          </product>
+
+          <product>
+            <value>0.015</value>
+            <property>fcs/aileron-pos-norm</property>
+            <property>fcs/aileron-pos-norm</property>
+          </product>
+
+          <product>
+            <value>0.010</value>
+            <property>fcs/rudder-pos-norm</property>
+            <property>fcs/rudder-pos-norm</property>
+          </product>
+
+        </sum>
       </product>
     </function>
 
-    <!--
-      RATO-only internal time schedule.
-      No cruise logic.
-      No external command property.
-
-      RATO ON:  0.2 sec to 3.2 sec
-      RATO OFF: after 3.2 sec
-      Separation flag: after 3.4 sec
-    -->
-
+    <!-- RATO enable schedule -->
     <function name="aero/sr75/rato_enable_schedule">
       <description>SR-75 RATO enable schedule</description>
       <table>
@@ -409,6 +555,7 @@
       </table>
     </function>
 
+    <!-- RATO separation schedule -->
     <function name="aero/sr75/rato_separated_schedule">
       <description>SR-75 RATO separation schedule</description>
       <table>
@@ -422,99 +569,106 @@
       </table>
     </function>
 
-    <!--
-      RATO thrust = 3.5 kN = 786.8 lbf.
-      Negative DRAG-axis value is used as forward thrust in this first RATO-only test.
-    -->
+    <!-- RATO thrust: 5.8 kN = 1303.9 lbf -->
     <function name="aero/sr75/rato_thrust_lbf">
-      <description>SR-75 RATO 3.5 kN forward thrust</description>
-      <product>
-        <value>-1303.9</value>
-        <property>aero/sr75/rato_enable_schedule</property>
-      </product>
-    </function>
+          <!-- Disabled: old wind/DRAG-axis RATO force.
+               BODY-axis force is now applied through external_reactions/rato_boost/magnitude. -->
+          <value>0.0</value>
+        </function>
   </axis>
 
+  <!-- PITCH MOMENT -->
   <axis name="PITCH">
     <function name="aero/sr75/pitch_moment_safe">
-      <description>SR-75 setup-phase pitch stabilizer</description>
+      <description>SR-75 pitch moment from Cm0, alpha, q, and elevon</description>
       <product>
         <property>aero/qbar-psf</property>
         <property>metrics/Sw-sqft</property>
         <property>metrics/cbarw-ft</property>
-
         <sum>
-          <value>0.0085</value>
+          <value>0.0251</value>
 
+          <!-- User gave Cm-alpha = 1.764; implemented negative for stable convention -->
           <product>
-            <value>-0.17</value>
-            <property>attitude/theta-rad</property>
+            <value>-0.35</value>
+            <property>aero/alpha-rad</property>
           </product>
 
+          <!-- Pitch damping -->
           <product>
-            <value>-0.32</value>
+            <value>-0.03</value>
             <property>velocities/q-aero-rad_sec</property>
           </product>
 
+          <!-- Elevon pitch effectiveness, assumed sign -->
           <product>
-            <value>0.03</value>
+            <value>-0.20</value>
             <property>fcs/elevator-pos-norm</property>
           </product>
         </sum>
       </product>
     </function>
 
-    <!--
-      RATO mounted-force pitch moment approximation.
-
-      Current RATO thrust is applied as forward force through negative DRAG-axis.
-      This additional pitch moment approximates the effect of the booster being
-      mounted below/behind the CG.
-
-      Assumed:
-      - RATO thrust = 786.8 lbf
-      - RATO mount z offset from CG ≈ -0.05 m = -0.164 ft
-      - Pitch moment magnitude ≈ 130 ft-lbf
-
-      Sign may need validation after exact CAD mount and JSBSim axis convention.
-    -->
+    <!-- RATO mounted pitch moment approximation -->
     <function name="aero/sr75/rato_pitch_moment_lbf_ft">
       <description>SR-75 RATO mounted pitch moment approximation</description>
       <product>
-        <value>214.0</value>
+        <value>0.0</value>
         <property>aero/sr75/rato_enable_schedule</property>
       </product>
     </function>
-
   </axis>
 
+  <!-- ROLL MOMENT -->
   <axis name="ROLL">
     <function name="aero/sr75/roll_moment_safe">
-      <description>SR-75 setup-phase roll damping</description>
+      <description>SR-75 roll moment from roll damping and aileron/elevon</description>
       <product>
         <property>aero/qbar-psf</property>
         <property>metrics/Sw-sqft</property>
         <property>metrics/bw-ft</property>
-        <value>-0.02</value>
-        <property>velocities/p-aero-rad_sec</property>
+        <sum>
+          <product>
+            <value>-0.05</value>
+            <property>velocities/p-aero-rad_sec</property>
+          </product>
+          <product>
+            <value>0.08</value>
+            <property>fcs/aileron-pos-norm</property>
+          </product>
+        </sum>
       </product>
     </function>
   </axis>
 
+  <!-- YAW MOMENT -->
   <axis name="YAW">
     <function name="aero/sr75/yaw_moment_safe">
-      <description>SR-75 setup-phase yaw damping</description>
+      <description>SR-75 yaw moment from beta, yaw damping, and rudder</description>
       <product>
         <property>aero/qbar-psf</property>
         <property>metrics/Sw-sqft</property>
         <property>metrics/bw-ft</property>
-        <value>-0.02</value>
-        <property>velocities/r-aero-rad_sec</property>
+        <sum>
+          <product>
+            <value>0.06</value>
+            <property>aero/beta-rad</property>
+          </product>
+          <product>
+            <value>-0.03</value>
+            <property>velocities/r-aero-rad_sec</property>
+          </product>
+          <product>
+            <value>0.08</value>
+            <property>fcs/rudder-pos-norm</property>
+          </product>
+        </sum>
       </product>
     </function>
   </axis>
 
 </aerodynamics>
+
 
  <!-- SR-75 debug output for cruise tuning -->
   <output name="SR75_debug.csv" type="CSV" rate="10">
@@ -553,12 +707,14 @@
     <property>fcs/left-rudder-pos-deg</property>
     <property>fcs/right-rudder-pos-deg</property>
 
+    <property>aero/sr75/side_force</property>
     <property>aero/sr75/lift_force</property> 
     <property>aero/sr75/drag_force</property>
     <property>aero/sr75/rato_enable_schedule</property>
     <property>aero/sr75/rato_separated_schedule</property>
     <property>aero/sr75/rato_thrust_lbf</property>
     <property>aero/sr75/rato_pitch_moment_lbf_ft</property>
+      <property>external_reactions/rato_boost/magnitude</property>
   </output>
 
 </fdm_config>

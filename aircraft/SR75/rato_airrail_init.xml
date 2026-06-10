@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+
+<initialize name="SR75 RATO air-rail validation">
+
+  <latitude unit="DEG">32.5378085</latitude>
+  <longitude unit="DEG">74.3661944</longitude>
+
+  <!--
+    Validation-only start height.
+    Ground altitude is 240.2 m.
+    Start at 260.2 m to avoid landing-gear/contact interference.
+  -->
+  <altitude unit="M">260.2</altitude>
+
+  <!-- Small non-zero speed to avoid zero-speed numerical problems -->
+  <vt unit="KTS">1.0</vt>
+
+  <psi unit="DEG">315</psi>
+
+  <!-- Rail-aligned attitude -->
+  <phi unit="DEG">0.0</phi>
+  <theta unit="DEG">10.0</theta>
+
+  <!-- Rail-aligned flight path -->
+  <gamma unit="DEG">10.0</gamma>
+
+</initialize>

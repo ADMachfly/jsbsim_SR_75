@@ -109,3 +109,29 @@ Current deflection output convention:
 - fcs/right-elevon-pos-deg
 - fcs/left-rudder-pos-deg
 - fcs/right-rudder-pos-deg
+
+## Final RATO / Launcher Parameters
+
+| Section | Parameter | Final Value |
+|---|---|---|
+| Launcher | Launch rail angle | 10 deg |
+| Launcher | Launch rail length | 3 m |
+| Launcher | Rail height above ground | 1 m |
+| Initial condition | Launch latitude / longitude | Current values used |
+| Initial condition | Launch altitude | 240.2 m |
+| Initial condition | Initial heading | 315 deg assumed |
+| Validation | Target release speed | Needed, temporarily assume 180-195 m/s |
+| Validation | Target release altitude | Needed, temporarily assume 50-150 m AGL |
+| Validation | Target release pitch angle | Needed, temporarily assume 10-15 deg |
+| Validation | Target release flight path angle | Needed, temporarily assume 8-12 deg |
+| Validation | Max acceleration / g limit | 6 g |
+| Separation | Separation distance | Max up to 2 km |
+| Separation | Separation trigger | As per profile; current temporary schedule 3.4 sec |
+| Mass | Booster total mass | 10 kg |
+| Mass | Propellant mass | 9 kg |
+| Time | Burn time | 3 sec |
+
+## Important Validation Note
+
+RATO thrust is 5.8 kN and total launch mass is 90 kg. The ideal static acceleration is approximately 6.57 g before drag and gravity projection. Therefore the 6 g limit must be checked during simulation using logged acceleration. The thrust value will not be changed unless validation shows it is necessary.
+
