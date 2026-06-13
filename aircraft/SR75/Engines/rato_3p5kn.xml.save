@@ -1,0 +1,55 @@
+<?xml version="1.0"?>
+
+<turbine_engine name="SR75_RATO_3p5kN">
+
+  <!--
+    Temporary RATO approximation using turbine engine structure.
+    Actual behavior: 3.5 kN thrust for short duration.
+    Thrust: 3500 N = 786.8 lbf.
+
+    Later this should be converted to a proper rocket/solid booster logic
+    using script-controlled ignition and cutoff.
+  -->
+
+  <milthrust>786.8</milthrust>
+  <maxthrust>786.8</maxthrust>
+
+  <bypassratio>0.0</bypassratio>
+
+  <!-- High placeholder fuel consumption to represent short booster burn -->
+  <tsfc>5.0</tsfc>
+  <atsfc>5.0</atsfc>
+
+  <idlen1>0.0</idlen1>
+  <idlen2>0.0</idlen2>
+  <maxn1>100.0</maxn1>
+  <maxn2>100.0</maxn2>
+
+  <augmented>0</augmented>
+  <injected>0</injected>
+
+  <function name="IdleThrust">
+    <table>
+      <independentVar lookup="row">velocities/mach</independentVar>
+      <independentVar lookup="column">atmosphere/density-altitude</independentVar>
+      <tableData>
+               0       10000   20000
+        0.0    0.00    0.00    0.00
+        0.5    0.00    0.00    0.00
+      </tableData>
+    </table>
+  </function>
+
+  <function name="MilThrust">
+    <table>
+      <independentVar lookup="row">velocities/mach</independentVar>
+      <independentVar lookup="column">atmosphere/density-altitude</independentVar>
+      <tableData>
+               0       10000   20000
+        0.0    1.00    0.95    0.90
+        0.5    1.00    0.95    0.90
+      </tableData>
+    </table>
+  </function>
+
+</turbine_engine>

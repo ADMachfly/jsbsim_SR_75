@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+
+<initialize name="SR75 rail-aligned RATO takeoff">
+
+  <latitude unit="DEG">32.5378085</latitude>
+  <longitude unit="DEG">74.3661944</longitude>
+
+  <!-- Launch altitude + 1 m rail height -->
+  <altitude unit="M">241.2</altitude>
+
+  <!-- Small non-zero speed to avoid zero-speed aerodynamic singularities -->
+  <vt unit="KTS">1.0</vt>
+
+  <!-- Initial launch heading -->
+  <psi unit="DEG">315</psi>
+
+  <!-- Rail-aligned aircraft attitude -->
+  <phi unit="DEG">0.0</phi>
+  <theta unit="DEG">10.0</theta>
+
+  <!-- Velocity aligned with 10 degree rail -->
+  <gamma unit="DEG">10.0</gamma>
+
+</initialize>

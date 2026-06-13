@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+
+<initialize name="SR75 RATO rail-launch validation">
+
+  <!-- Same launch location as RATO test -->
+  <latitude unit="DEG">32.5378085</latitude>
+  <longitude unit="DEG">74.3661944</longitude>
+
+  <!--
+    Launcher ground altitude was 240.2 m.
+    Rail height is 1 m, so start at 241.2 m ASL.
+  -->
+  <altitude unit="M">241.2</altitude>
+
+  <!-- Small non-zero speed to avoid zero-speed numerical problems -->
+  <vt unit="KTS">1.0</vt>
+
+  <!-- Launch heading -->
+  <psi unit="DEG">315</psi>
+
+  <!-- Aircraft aligned with 10 degree rail angle -->
+  <phi unit="DEG">0.0</phi>
+  <theta unit="DEG">10.0</theta>
+
+  <!-- Velocity flight path also aligned with rail for validation -->
+  <gamma unit="DEG">10.0</gamma>
+
+</initialize>
