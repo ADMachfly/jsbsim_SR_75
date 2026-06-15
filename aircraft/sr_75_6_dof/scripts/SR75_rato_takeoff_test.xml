@@ -39,6 +39,20 @@
     <property>propulsion/engine[2]/thrust-lbs</property>
     <property>inertia/weight-lbs</property>
     <property>inertia/mass-slugs</property>
+    <property>position/lat-gc-deg</property>
+    <property>position/long-gc-deg</property>
+    <property>attitude/phi-deg</property>
+    <property>attitude/theta-deg</property>
+    <property>attitude/psi-deg</property>
+    <property>velocities/p-rad_sec</property>
+    <property>velocities/q-rad_sec</property>
+    <property>velocities/r-rad_sec</property>
+    <property>accelerations/udot-ft_sec2</property>
+    <property>accelerations/vdot-ft_sec2</property>
+    <property>accelerations/wdot-ft_sec2</property>
+    <property>velocities/v-north-fps</property>
+    <property>velocities/v-east-fps</property>
+    <property>velocities/v-down-fps</property>
   </output>
 
 </runscript>
