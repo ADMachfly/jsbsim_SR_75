@@ -19,6 +19,7 @@
     <event name="RATO burnout">
       <condition>simulation/sim-time-sec ge 3.0</condition>
       <set name="fcs/rato-throttle-cmd-norm" value="0.0"/>
+      <set name="propulsion/engine[2]/set-running" value="0"/>
       <notify/>
     </event>
   </run>

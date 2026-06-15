@@ -29,8 +29,8 @@
 
     <actuator name="fcs/rato-throttle-actuator">
       <input>fcs/rato-throttle-cmd-norm</input>
-      <lag>20.0</lag>
-      <rate_limit>25.0</rate_limit>
+      <lag>100000.0</lag>
+      <rate_limit>100000.0</rate_limit>
       <clipto>
         <min>0.0</min>
         <max>1.0</max>
