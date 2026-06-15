@@ -1,0 +1,43 @@
+<?xml version="1.0"?>
+<turbine_engine name="SR75_Turbojet_400N">
+
+  <!-- Placeholder only. One engine is 400 N static sea-level thrust. -->
+  <milthrust unit="N">400</milthrust>
+  <maxthrust unit="N">400</maxthrust>
+
+  <bypassratio>0.0</bypassratio>
+  <bleed>0.03</bleed>
+
+  <!-- TSFC is a placeholder in lbm/hr/lbf until vendor data is available. -->
+  <tsfc>1.20</tsfc>
+  <atsfc>1.20</atsfc>
+
+  <ignitionn1>5.0</ignitionn1>
+  <ignitionn2>20.0</ignitionn2>
+  <idlen1>30.0</idlen1>
+  <idlen2>55.0</idlen2>
+  <maxn1>100.0</maxn1>
+  <maxn2>100.0</maxn2>
+
+  <n1spinup>1.0</n1spinup>
+  <n2spinup>2.5</n2spinup>
+  <n1startrate>1.0</n1startrate>
+  <n2startrate>1.6</n2startrate>
+  <n1spindown>1.5</n1spindown>
+  <n2spindown>1.5</n2spindown>
+
+  <augmented>0</augmented>
+  <augmethod>0</augmethod>
+  <injected>0</injected>
+
+  <function name="IdleThrust">
+    <description>Idle thrust multiplier.</description>
+    <value>0.08</value>
+  </function>
+
+  <function name="MilThrust">
+    <description>Military/max dry thrust multiplier.</description>
+    <value>1.00</value>
+  </function>
+
+</turbine_engine>

@@ -1,0 +1,166 @@
+<?xml version="1.0"?>
+<aerodynamics>
+
+  <!-- Level-1 placeholder aero. Positive alpha increases lift. -->
+  <!-- Cm_alpha is negative for static pitch stability. -->
+  <!-- Positive elevator command produces negative pitch moment in this convention. -->
+
+  <axis name="LIFT">
+    <function name="aero/sr75/lift_force">
+      <description>L = q*S*(CL0 + CLalpha*alpha + CLde*average_elevon), clipped near initial stall.</description>
+      <product>
+        <property>aero/qbar-psf</property>
+        <property>metrics/Sw-sqft</property>
+        <sum>
+          <value>0.20</value>
+          <product>
+            <value>5.0</value>
+            <property>aero/alpha-rad</property>
+          </product>
+          <product>
+            <value>0.15</value>
+            <sum>
+              <property>fcs/left-elevon-pos-rad</property>
+              <property>fcs/right-elevon-pos-rad</property>
+            </sum>
+          </product>
+        </sum>
+      </product>
+    </function>
+  </axis>
+
+  <axis name="DRAG">
+    <function name="aero/sr75/drag_force">
+      <description>D = q*S*(CD0 + K*alpha^2 + control drag).</description>
+      <product>
+        <property>aero/qbar-psf</property>
+        <property>metrics/Sw-sqft</property>
+        <sum>
+          <value>0.04</value>
+          <product>
+            <value>0.35</value>
+            <property>aero/alpha-rad</property>
+            <property>aero/alpha-rad</property>
+          </product>
+          <product>
+            <value>0.05</value>
+            <abs>
+              <sum>
+                <property>fcs/left-elevon-pos-rad</property>
+                <property>fcs/right-elevon-pos-rad</property>
+              </sum>
+            </abs>
+          </product>
+        </sum>
+      </product>
+    </function>
+  </axis>
+
+  <axis name="SIDE">
+    <function name="aero/sr75/side_force">
+      <description>Side force from sideslip and rudder.</description>
+      <product>
+        <property>aero/qbar-psf</property>
+        <property>metrics/Sw-sqft</property>
+        <sum>
+          <product>
+            <value>-0.30</value>
+            <property>aero/beta-rad</property>
+          </product>
+          <product>
+            <value>0.15</value>
+            <property>fcs/rudder-pos-rad</property>
+          </product>
+        </sum>
+      </product>
+    </function>
+  </axis>
+
+  <axis name="ROLL">
+    <function name="aero/sr75/roll_moment">
+      <description>Roll moment from beta, roll damping, and elevon differential.</description>
+      <product>
+        <property>aero/qbar-psf</property>
+        <property>metrics/Sw-sqft</property>
+        <property>metrics/bw-ft</property>
+        <sum>
+          <product>
+            <value>-0.08</value>
+            <property>aero/beta-rad</property>
+          </product>
+          <product>
+            <value>-0.50</value>
+            <property>velocities/p-aero-rad_sec</property>
+            <property>metrics/bw-ft</property>
+            <property>aero/bi2vel</property>
+          </product>
+          <product>
+            <value>0.20</value>
+            <difference>
+              <property>fcs/left-elevon-pos-rad</property>
+              <property>fcs/right-elevon-pos-rad</property>
+            </difference>
+          </product>
+        </sum>
+      </product>
+    </function>
+  </axis>
+
+  <axis name="PITCH">
+    <function name="aero/sr75/pitch_moment">
+      <description>Pitch moment with Cm_alpha=-1.0, Cm_q=-10.0, Cm_deltae=-1.2.</description>
+      <product>
+        <property>aero/qbar-psf</property>
+        <property>metrics/Sw-sqft</property>
+        <property>metrics/cbarw-ft</property>
+        <sum>
+          <product>
+            <value>-1.0</value>
+            <property>aero/alpha-rad</property>
+          </product>
+          <product>
+            <value>-10.0</value>
+            <property>velocities/q-aero-rad_sec</property>
+            <property>metrics/cbarw-ft</property>
+            <property>aero/ci2vel</property>
+          </product>
+          <product>
+            <value>-0.60</value>
+            <sum>
+              <property>fcs/left-elevon-pos-rad</property>
+              <property>fcs/right-elevon-pos-rad</property>
+            </sum>
+          </product>
+        </sum>
+      </product>
+    </function>
+  </axis>
+
+  <axis name="YAW">
+    <function name="aero/sr75/yaw_moment">
+      <description>Yaw moment from beta stability, yaw damping, and rudder.</description>
+      <product>
+        <property>aero/qbar-psf</property>
+        <property>metrics/Sw-sqft</property>
+        <property>metrics/bw-ft</property>
+        <sum>
+          <product>
+            <value>0.10</value>
+            <property>aero/beta-rad</property>
+          </product>
+          <product>
+            <value>-0.30</value>
+            <property>velocities/r-aero-rad_sec</property>
+            <property>metrics/bw-ft</property>
+            <property>aero/bi2vel</property>
+          </product>
+          <product>
+            <value>0.12</value>
+            <property>fcs/rudder-pos-rad</property>
+          </product>
+        </sum>
+      </product>
+    </function>
+  </axis>
+
+</aerodynamics>
