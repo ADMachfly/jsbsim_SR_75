@@ -480,6 +480,8 @@ bool FGTurbine::Load(FGFDMExec* exec, Element *el)
     InjN2increment = el->FindElementValueAsNumber("injection-N2-inc");
   if (el->FindElement("disable-windmill"))
     disableWindmill = el->FindElementValueAsBoolean("disable-windmill");
+  if (el->FindElement("idlefuelflow"))
+    IdleFF = 60.0 * el->FindElementValueAsNumberConvertTo("idlefuelflow", "LBS/MIN");
   string property_prefix = CreateIndexedPropertyName("propulsion/engine", EngineNumber);
 
   IdleThrustLookup = GetPreFunction(property_prefix+"/IdleThrust");
@@ -527,7 +529,8 @@ bool FGTurbine::Load(FGFDMExec* exec, Element *el)
   N1_factor = MaxN1 - IdleN1;
   N2_factor = MaxN2 - IdleN2;
   OilTemp_degK = in.TAT_c + 273.0;
-  IdleFF = pow(MilThrust, 0.2) * 107.0;  // just an estimate
+  if (!el->FindElement("idlefuelflow"))
+    IdleFF = pow(MilThrust, 0.2) * 107.0;  // just an estimate
 
   bindmodel(exec->GetPropertyManager().get());
   return true;
